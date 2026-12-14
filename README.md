@@ -118,6 +118,38 @@ gemini skills install https://github.com/mattpocock/skills.git --path skills/pro
 
 ## Updating, Verification, and Removal
 
+### Opt-in updates on use
+
+Enable automatic updates after installing the managed files. Select the hosts that you installed through `install.py`. To enroll an older installation, pass `--baseline /path/to/trusted/prior-checkout` with the source that matches its managed content.
+
+```sh
+python -I scripts/auto_update.py enable --agents claude codex
+```
+
+The updater checks at most once every 24 hours per installation. The interval also applies after a failed check. It verifies a successful validation run for the current upstream `main` commit and verifies the downloaded files against that revision. It applies the managed rules block and first-party skill text and metadata. Locally edited managed files or existing unmanaged skill directories stop the update before it changes files. Use the regular installer or the appropriate marketplace updater for executable hooks, plugin manifests, and companion skills.
+
+The installer registers an executable-form Claude Code `SessionStart` hook when you enroll Claude. Enable the hook in Claude's settings if your installation requires confirmation. Rules and skill catalogs loaded before the hook may require another session. The wrapper below checks before launching the host. [Claude Code hook reference](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form)
+
+```sh
+python -I "$HOME/.cache/agent-standards/auto-update/auto_update.py" run -- codex
+```
+
+```powershell
+python -I "$HOME/.cache/agent-standards/auto-update/auto_update.py" run -- codex
+```
+
+Pass the actual CLI executable if your command is a shell alias or shim. For graphical clients launched through their own shortcuts, use the installed runner's `check` action in your sign-in task or scheduler. Codex and Antigravity may load the files when their next session starts. To enroll an Antigravity copy installed outside a Git checkout, include `antigravity` in `--agents`. Keep the manual Git update workflow for a plugin installed as a checkout.
+
+```sh
+python -I "$HOME/.cache/agent-standards/auto-update/auto_update.py" check
+python -I "$HOME/.cache/agent-standards/auto-update/auto_update.py" refresh
+python -I "$HOME/.cache/agent-standards/auto-update/auto_update.py" disable
+```
+
+`refresh` bypasses the daily interval. Use `--offline` with `check`, `refresh`, or `run` for one invocation. Set `AGENT_STANDARDS_OFFLINE=1` in the host's environment for an offline session. `disable` removes the startup hook and turns off checks. Installed rules and skills remain available for offline use.
+
+### Manual update and removal
+
 Pull upstream `agent-standards` changes and re-sync all installed agents (which also fast-forwards the cached [`mattpocock/skills`](https://github.com/mattpocock/skills) repository and updates all installed skill targets):
 
 ```bash
@@ -130,6 +162,7 @@ Verify zero drift across installed targets or run the full repository test suite
 ```bash
 python scripts/install.py --check
 python scripts/validate_repo.py
+python -m unittest discover -s scripts -p "test_*.py"
 ```
 
 Remove all managed blocks, skills (including managed `mattpocock/skills` installations), hooks, and plugin files cleanly while preserving unrelated user settings:

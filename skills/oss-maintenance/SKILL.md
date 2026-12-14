@@ -14,6 +14,12 @@ Use the operator's campaign repository list and contribution policy. Read each r
 
 Keep a durable record for each candidate. Identify it by its upstream repository and issue or reproducible symptom. Claim work through the coordinator so workers avoid duplicates. Use inexpensive search and deterministic checks before calling a model. Read relevant files and log excerpts. Keep complete evidence in artifacts that agents can retrieve by reference.
 
+## Inactive projects
+
+Pause upstream submissions when a project's status is unclear. Check release notes, successor projects and activity on other hosts. Ask a downstream user for a reproducible compatibility test and a commitment to validate a real upgrade. Favor an existing maintained successor when it works. If outreach is welcome, coordinate one authorized handoff request and respect the response. Silence grants no authority to assume ownership.
+
+For a proposed independent continuation, verify license terms, credit upstream and use a distinct name. Confirm two named stewards, release review, support dates, operator authorization and a migration plan before publishing. Check registry permissions separately. At 90 days, record verified downstream upgrades, steward hours, a backup release rehearsal and the next support decision. Count missing responses separately from time spent.
+
 ## Patch and independent verification
 
 Use at least two agents per candidate that reaches review. One agent implements a focused patch in an isolated checkout. A second agent uses a fresh session and a separate checkout. Give the reviewer the expected behavior, pinned base and patched revisions, and test commands. Ask the reviewer to reproduce the results and inspect the diff independently before reading the implementer's conclusions. Require the reviewer to record its own verdict and evidence against those revisions. Return disagreements or uncertain results for investigation.

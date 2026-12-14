@@ -654,6 +654,9 @@ def main() -> int:
     managed_block = build_managed_block(core_rules)
 
     if args.uninstall:
+        from auto_update import control_dir, disable
+
+        disable(control_dir(home), args.agents)
         uninstall_all(
             home,
             claude_dir,
