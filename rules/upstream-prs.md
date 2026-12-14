@@ -1,12 +1,12 @@
 ---
 trigger: model_decision
-description: "Apply whenever encountering an actionable, reproducible bug, defect, or missing fix in an upstream dependency, library, or upstream repository."
+description: "Apply whenever encountering an actionable upstream defect or preparing contributions across upstream repositories."
 ---
 
-# Submit Pull Requests for Actionable Upstream Issues
+# Prepare Pull Requests for Actionable Upstream Issues
 
-When debugging or development uncovers a reproducible, actionable defect in an upstream repository or open-source dependency:
+Use the `oss-maintenance` skill for coordinated upstream contribution campaigns. For a standalone upstream defect, follow these steps.
 
-1. **Verify and Deduplicate Upstream**: Check the upstream repository's open issues and pull requests first to confirm the defect reproduces on the latest upstream branch and lacks an active fix pull request.
-2. **Prepare a Minimal Tested Patch**: Clone or fork the upstream repository cleanly, implement a focused fix following upstream coding conventions and `CONTRIBUTING.md`, and run regression tests locally.
-3. **Submit and Verify**: Confirm the target third-party repository and diff summary with the user prior to pushing or running `gh pr create` unless already authorized for that repository, include reproduction steps and test verification in the pull request description, and check upstream CI status after submission.
+1. Read the contribution policy. Check open and relevant closed issues and pull requests for duplicates. Confirm the defect on the latest upstream branch.
+2. Use a clean checkout. Follow upstream conventions and keep the patch focused. Record the reproduction result and show that the same check passes with the fix.
+3. Confirm the target third-party repository and diff summary before pushing or submitting. Apply any existing authorization to its recorded scope. Include reproduction steps and observed test results in readable prose. Check upstream CI after submission.

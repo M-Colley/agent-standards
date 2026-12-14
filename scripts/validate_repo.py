@@ -365,6 +365,7 @@ def check_installer_roundtrip() -> list[str]:
             errors.append(f"install.py failed: {p_install.stdout} {p_install.stderr}")
 
         mp_agy = home / ".gemini" / "config" / "plugins" / "mattpocock-skills"
+        standards_agy = home / ".gemini" / "config" / "plugins" / "agent-standards"
         for expected in (
             mp_agy / "plugin.json",
             mp_agy / "assets" / "logo.svg",
@@ -379,6 +380,21 @@ def check_installer_roundtrip() -> list[str]:
             home / ".claude" / "skills" / "draft-skill"
         ).exists():
             errors.append("Unpromoted in-progress skill must not be installed.")
+
+        campaign_targets = (
+            (standards_agy / "rules" / "AGENTS.md", standards_agy / "skills"),
+            (home / ".claude" / "CLAUDE.md", home / ".claude" / "skills"),
+            (home / ".codex" / "AGENTS.md", home / ".codex" / "skills"),
+        )
+        for rule_path, skills_dir in campaign_targets:
+            if not rule_path.is_file() or "`oss-maintenance`" not in rule_path.read_text("utf-8"):
+                errors.append(f"Expected campaign skill routing in {rule_path}")
+            if not (skills_dir / "oss-maintenance" / "SKILL.md").is_file():
+                errors.append(f"Expected campaign skill in {skills_dir}")
+        if not (
+            home / ".codex" / "skills" / "oss-maintenance" / "agents" / "openai.yaml"
+        ).is_file():
+            errors.append("Expected campaign skill metadata for Codex.")
 
         installed_settings = json.loads(claude_settings.read_text(encoding="utf-8"))
         if not installed_settings.get("hooks", {}).get("Stop"):
@@ -416,6 +432,9 @@ def check_installer_roundtrip() -> list[str]:
             )
         if mp_agy.exists():
             errors.append("Expected Antigravity mattpocock-skills plugin removed on uninstall.")
+        for _, skills_dir in campaign_targets:
+            if (skills_dir / "oss-maintenance").exists():
+                errors.append(f"Expected campaign skill removed from {skills_dir}")
         if (loose / "ci-verification.md").exists():
             errors.append("Expected migrated loose rule to be cleaned up.")
         uninstalled_settings = json.loads(claude_settings.read_text(encoding="utf-8"))

@@ -7,13 +7,13 @@ Default-on operating rules, HCI empirical manuscript skill, four-gate peer-revie
 
 ## Default-On Architecture
 
-Every target installation activates universal engineering and prose invariants continuously while loading detailed manuscript and software-engineering skills on demand to minimize token consumption.
+Every target installation activates universal engineering and prose rules and loads manuscript, maintenance, and software engineering skills on demand.
 
-| Agent Surface | Always-On Global Rules | Auto-Invoked Skill (`hci-paper-writing`) | Companion Engineering Skills ([`mattpocock/skills`](https://github.com/mattpocock/skills)) | Mechanical `Stop` Gate |
+| Agent Surface | Always-On Global Rules | On-Demand Skills | Companion Engineering Skills ([`mattpocock/skills`](https://github.com/mattpocock/skills)) | Mechanical `Stop` Gate |
 | :--- | :--- | :--- | :--- | :--- |
-| **Antigravity** (App, CLI, IDE) | `~/.gemini/config/plugins/agent-standards/rules/AGENTS.md` + `upstream-prs.md` | `~/.gemini/config/plugins/agent-standards/skills/hci-paper-writing/` (auto or `/hci-paper-writing`) | `~/.gemini/config/plugins/mattpocock-skills/skills/*` (27 promoted skills, auto or `/<skill>`) | `hooks.json` (`stop_prose_gate.py`) |
-| **Claude Code** (CLI, VS Code, JetBrains, Desktop) | `~/.claude/CLAUDE.md` (or plugin `SessionStart` + `SubagentStart` hooks) | `~/.claude/skills/hci-paper-writing/` (auto or `/hci-paper-writing`) | `~/.claude/skills/*` via `install.py`, or `mattpocock-skills@claude-plugins-official` (auto-deduplicated) | `~/.claude/settings.json` `hooks.Stop` (or plugin `Stop` hook) |
-| **OpenAI Codex** (CLI and Desktop App) | `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) | `~/.codex/skills/hci-paper-writing/` (`allow_implicit_invocation: true`, auto or `$hci-paper-writing`) | `~/.codex/skills/*` via `install.py`, or `mattpocock-skills@mattpocock` (auto-deduplicated) | Run `python -m mechcheck check .` via `AGENTS.md` + `SKILL.md` |
+| **Antigravity** (App, CLI, IDE) | `~/.gemini/config/plugins/agent-standards/rules/AGENTS.md` + `upstream-prs.md` | `~/.gemini/config/plugins/agent-standards/skills/` (auto or `/<skill>`) | `~/.gemini/config/plugins/mattpocock-skills/skills/*` (27 promoted skills, auto or `/<skill>`) | `hooks.json` (`stop_prose_gate.py`) |
+| **Claude Code** (CLI, VS Code, JetBrains, Desktop) | `~/.claude/CLAUDE.md` (or plugin `SessionStart` + `SubagentStart` hooks) | `~/.claude/skills/` (auto or `/<skill>`) | `~/.claude/skills/*` via `install.py`, or `mattpocock-skills@claude-plugins-official` (auto-deduplicated) | `~/.claude/settings.json` `hooks.Stop` (or plugin `Stop` hook) |
+| **OpenAI Codex** (CLI and Desktop App) | `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) | `~/.codex/skills/` (auto or `$<skill>`) | `~/.codex/skills/*` via `install.py`, or `mattpocock-skills@mattpocock` (auto-deduplicated) | Run `python -m mechcheck check .` via `AGENTS.md` + `SKILL.md` |
 
 ## Quickstart: Enable Everywhere by Default
 
@@ -24,7 +24,11 @@ git clone https://github.com/M-Colley/agent-standards ~/.gemini/config/plugins/a
 python ~/.gemini/config/plugins/agent-standards/scripts/install.py
 ```
 
-After that single command finishes, every new session across Antigravity, Claude Code, and Codex enforces the global operating rules and exposes both `hci-paper-writing` and the promoted [`mattpocock/skills`](https://github.com/mattpocock/skills) suite automatically without per-project installation.
+New sessions in Antigravity, Claude Code, and Codex load the global operating rules and offer `hci-paper-writing`, `oss-maintenance`, and the promoted engineering skills. [Matt Pocock Skills](https://github.com/mattpocock/skills)
+
+## Open Source Maintenance Campaigns
+
+Invoke `/oss-maintenance` in Antigravity or Claude Code and `$oss-maintenance` in Codex. The skill guides discovery, independent verification, reproduction evidence, and readable pull requests. Run the fleet through a separate coordinator. Give it sole publication authority and enforce the shared daily limit there. Every campaign submission requires operator authorization. [Open Source Maintenance skill](skills/oss-maintenance/SKILL.md)
 
 ## Detailed Setup and Usage by Agent
 
@@ -108,6 +112,7 @@ gemini skills install https://github.com/mattpocock/skills.git --path skills/pro
 
 * `rules/AGENTS.md` and `rules/upstream-prs.md`: Always-on and conditional rules enforcing concise candid tone, HCI technical register, single-line prose paragraph reflow with formatter-safe code/commit limits, prose dash prohibition with lexical hyphen retention, banned rhetorical styles, open science, codebase ownership, permissive dependency reuse, newest stable software and runtime version targeting, auto-fixers, live CI verification (`gh pr checks` and `gh run view --log-failed`), merged-branch cleanup, upstream pull requests, and model tiering.
 * `skills/hci-paper-writing/`: Progressive-disclosure skill (`SKILL.md`, `references/colley-hci-spec.md`, `references/peer-review-rubric.md`, and `agents/openai.yaml`) encoding the Colley et al. (CHI, IMWUT, AutomotiveUI) quantitative style specification, mixed-effects and equivalence-testing (`TOST` / $BF_{01}$) statistical reporting rules, a four-gate peer-review rubric, and [`mechcheck`](https://github.com/M-Colley/mechcheck) verification.
+* `skills/oss-maintenance/` defines candidate selection, independent patch verification, before-and-after evidence, worker recovery, and publication rules for upstream contribution campaigns.
 * [`mattpocock/skills`](https://github.com/mattpocock/skills) (`mattpocock-skills`, automatically cloned and synced by `scripts/install.py`): Promoted engineering skills (`ask-matt`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-with-docs`, `implement`, `implement-spec`, `improve-codebase-architecture`, `pr`, `prototype`, `research`, `retro`, `setup-matt-pocock-skills`, `tdd`, `to-spec`, `to-tickets`, `triage`, `wayfinder`, `wizard`) and productivity skills (`grill-me`, `grilling`, `handoff`, `teach`, `to-questionnaire`, `wait-what`, `writing-for-agents`). Run `/setup-matt-pocock-skills` (or `$setup-matt-pocock-skills` in Codex) once per repository when configuring issue-tracker and documentation conventions for that workflow.
 * `hooks.json`, `scripts/stop_prose_gate.py`, and `scripts/claude_session_start.py`: Cross-platform Python 3.12+ lifecycle hooks for Antigravity and Claude Code.
 
