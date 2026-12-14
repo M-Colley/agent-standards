@@ -46,6 +46,22 @@ Use the upstream template and write complete, concise sentences for maintainers.
 
 Track the published PR and its live CI results. Inspect failures and verify each authorized update. Record the public URL, CI status, and next action in the coordinator. Apply maintainer requests to stop or close campaign work.
 
+## Revisions and CI follow-up
+
+Have workers push each revision to a separate review branch. Fast-forward the PR branch from the coordinator after review. Require that the current PR head and the current base are both ancestors of the reviewed commit. This check preserves commits that maintainers pushed to the PR branch.
+
+Treat a merge-conflict resolution as a new patch. Parse or build every file the resolution touched and rerun the affected tests before pushing. Maintainers can merge a refreshed head before its CI finishes. Update the PR body after each revision so that versions, function names, and described behavior match the new head.
+
+Expect repeated conflicts in repositories that require a version bump or changelog entry in every PR. Each merge then conflicts with every other open PR in that repository. Keep fewer PRs open in such repositories and refresh them in merge order.
+
+Classify each failing check before changing code. Compare the same job on the current base branch. Count how many open PRs in the repository fail the same check. Intersect line-level findings with the lines the PR added, because some lint jobs check whole touched files. Rerun a failing test file alone on the base and patched revisions to expose state that leaks between test files. Regenerate snapshots that recorded leaked state and explain the cause in the PR body. Record pre-existing failures with their evidence and leave them out of the patch.
+
+Regenerate platform-specific snapshots on the matching platform. Copy a regenerated snapshot to another platform variant only when both variants were byte-identical on the base revision. Let CI confirm the copied variant.
+
+List authored PRs through the GraphQL `viewer.pullRequests` connection or read known PR URLs directly. The search index can omit existing PRs. Parallel agent sessions can share one GitHub account. List the target repository's open PRs and filter them by that account before opening a PR. Read the thread for an existing reply from the same account before replying.
+
+Answer each unanswered maintainer comment once, after pushing the change it requests. Cite the commit that addresses it. Skip replies to bare approvals and automated overviews. Verify automated review suggestions before applying them.
+
 ## References
 
 Use compact internal output and targeted excerpts inspired by [Caveman](https://github.com/JuliusBrussee/caveman). Use durable per-item state, explicit wait conditions, and a single publication path inspired by [AutoCraft](https://github.com/storytold/autocraft).

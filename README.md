@@ -28,7 +28,7 @@ New sessions in Antigravity, Claude Code, and Codex load the global operating ru
 
 ## Open Source Maintenance Campaigns
 
-Invoke `/oss-maintenance` in Antigravity or Claude Code and `$oss-maintenance` in Codex. The skill guides discovery, independent verification, reproduction evidence, and readable pull requests. Run the fleet through a separate coordinator. Give it sole publication authority and enforce the shared daily limit there. Every campaign submission requires operator authorization. [Open Source Maintenance skill](skills/oss-maintenance/SKILL.md)
+Invoke `/oss-maintenance` in Antigravity or Claude Code and `$oss-maintenance` in Codex. The skill guides discovery, independent verification, reproduction evidence, readable pull requests, and follow-up after review. Run the fleet through a separate coordinator. Give it sole publication authority and enforce the shared daily limit there. Every campaign submission requires operator authorization. [Open Source Maintenance skill](skills/oss-maintenance/SKILL.md)
 
 ## Detailed Setup and Usage by Agent
 
@@ -112,7 +112,7 @@ gemini skills install https://github.com/mattpocock/skills.git --path skills/pro
 
 * `rules/AGENTS.md` and `rules/upstream-prs.md`: Always-on and conditional rules enforcing concise candid tone, HCI technical register, single-line prose paragraph reflow with formatter-safe code/commit limits, prose dash prohibition with lexical hyphen retention, banned rhetorical styles, open science, codebase ownership, permissive dependency reuse, newest stable software and runtime version targeting, auto-fixers, live CI verification (`gh pr checks` and `gh run view --log-failed`), merged-branch cleanup, upstream pull requests, and model tiering.
 * `skills/hci-paper-writing/`: Progressive-disclosure skill (`SKILL.md`, `references/colley-hci-spec.md`, `references/peer-review-rubric.md`, and `agents/openai.yaml`) encoding the Colley et al. (CHI, IMWUT, AutomotiveUI) quantitative style specification, mixed-effects and equivalence-testing (`TOST` / $BF_{01}$) statistical reporting rules, a four-gate peer-review rubric, and [`mechcheck`](https://github.com/M-Colley/mechcheck) verification.
-* `skills/oss-maintenance/` defines candidate selection, independent patch verification, before-and-after evidence, worker recovery, and publication rules for upstream contribution campaigns.
+* `skills/oss-maintenance/` defines candidate selection, independent patch verification, before-and-after evidence, worker recovery, publication rules, and revision and CI follow-up for upstream contribution campaigns.
 * [`mattpocock/skills`](https://github.com/mattpocock/skills) (`mattpocock-skills`, automatically cloned and synced by `scripts/install.py`): Promoted engineering skills (`ask-matt`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-with-docs`, `implement`, `implement-spec`, `improve-codebase-architecture`, `pr`, `prototype`, `research`, `retro`, `setup-matt-pocock-skills`, `tdd`, `to-spec`, `to-tickets`, `triage`, `wayfinder`, `wizard`) and productivity skills (`grill-me`, `grilling`, `handoff`, `teach`, `to-questionnaire`, `wait-what`, `writing-for-agents`). Run `/setup-matt-pocock-skills` (or `$setup-matt-pocock-skills` in Codex) once per repository when configuring issue-tracker and documentation conventions for that workflow.
 * `hooks.json`, `scripts/stop_prose_gate.py`, and `scripts/claude_session_start.py`: Cross-platform Python 3.12+ lifecycle hooks for Antigravity and Claude Code.
 
