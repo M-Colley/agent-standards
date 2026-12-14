@@ -1,0 +1,6 @@
+interface:
+  display_name: "Open Source Maintenance"
+  short_description: "Coordinate independent verification and controlled upstream contribution"
+  default_prompt: "Use $oss-maintenance to prepare and verify upstream contributions."
+policy:
+  allow_implicit_invocation: true
