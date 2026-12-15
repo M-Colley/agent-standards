@@ -1,4 +1,4 @@
-"""Offline checks for the updater's trust boundaries and atomic staging."""
+"""Offline checks for the updater's trust boundaries and all-or-nothing staging."""
 
 import hashlib
 import io
@@ -107,10 +107,26 @@ class SourceTests(unittest.TestCase):
             with patch.dict(self.item, change), self.assertRaises(RuntimeError):
                 source.latest(None, self.dest)
             self.assertFalse(self.dest.exists())
+        # The archive lacks the second file, so staging fails after writing the first.
+        files = [self.item, {**self.item, "path": "missing.py"}]
+        with patch.dict(self.tree, tree=files), self.assertRaises(RuntimeError):
+            source.latest(None, self.dest)
+        self.assertFalse(self.dest.exists())
         self.download.return_value = b"corrupt"
         with self.assertRaises(RuntimeError):
             source.latest(None, self.dest)
         self.assertEqual(list(self.dest.parent.iterdir()), [])
+
+    def test_staged_file_open_elsewhere(self):
+        # Windows refuses to rename a directory while a file inside it is open.
+        stage = source._stage
+
+        def stage_and_hold(sha, root):
+            stage(sha, root)
+            self.enterContext((root / "sub/entry.py").open("rb"))
+
+        with patch.object(source, "_stage", side_effect=stage_and_hold):
+            self.assertEqual(source.latest(None, self.dest), SHA)
 
     def test_existing_directory_untouched(self):
         self.dest.mkdir()

@@ -6,7 +6,7 @@ import hashlib
 import io
 import json
 import re
-import tempfile
+import shutil
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -127,13 +127,14 @@ def latest(current_sha: str | None, destination: Path) -> str | None:
         sha = _candidate(current_sha)
         if sha is None:
             return None
-        with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
-            new = Path(temp) / "source"
-            new.mkdir()
-            _stage(sha, new)
-            if destination.exists() or destination.is_symlink():
-                raise RuntimeError("Update destination already exists")
-            new.rename(destination)
+        destination.mkdir()  # Fails if anything exists here, including a dangling link.
+        try:
+            # Stage in place. Windows refuses to rename a directory while any process,
+            # such as a file watcher, has a file open inside it.
+            _stage(sha, destination)
+        except BaseException:
+            shutil.rmtree(destination)
+            raise
         return sha
     except RuntimeError:
         raise
