@@ -44,7 +44,7 @@ Apply existing authorization for a named campaign or individual submission. Hold
 
 Use the upstream template and write complete, concise sentences for maintainers. State the observed problem, the user impact, the change, the exact verification results, and any material limitation. Link the relevant upstream issue and, for a design change, the maintainer's agreement. Cite accessible evidence when it adds value. Follow the repository's disclosure policy on AI assistance. Keep internal shorthand, worker logs, and checkpoint records out of the PR body. Avoid status comments and reviewer pings unless maintainers request them or a blocking decision needs their input.
 
-Track the published PR and its live CI results. Inspect failures and verify each authorized update. Record the public URL, CI status, and next action in the coordinator. Apply maintainer requests to stop or close campaign work.
+Track the published PR and its live CI results. When the PR shows no checks, for example while workflows from a first-time contributor await maintainer approval, record that no checks ran. Inspect failures and verify each authorized update. Record the public URL, CI status, and next action in the coordinator. Apply maintainer requests to stop or close campaign work. Merge a branch of your own repository with a merge commit when an upstream issue or PR links one of its commits. A squash or rebase merge rewrites that commit, and the linked commit then remains only in GitHub's pull request refs, which a clone does not fetch.
 
 ## Revisions and CI follow-up
 
