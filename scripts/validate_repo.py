@@ -9,11 +9,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
+import build_bundles  # noqa: E402
 import stop_prose_gate  # noqa: E402
 
 KEBAB_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -59,6 +61,25 @@ def check_manifests() -> list[str]:
         if not plugins or plugins[0].get("name") != "agent-standards":
             errors.append("Invalid .claude-plugin/marketplace.json plugins entry.")
 
+    # ChatGPT and Codex read this manifest; every entry needs a policy and a category.
+    openai_marketplace = REPO_ROOT / ".agents" / "plugins" / "marketplace.json"
+    if not openai_marketplace.is_file():
+        errors.append(f"Missing ChatGPT and Codex marketplace manifest: {openai_marketplace}")
+    else:
+        mkt = json.loads(openai_marketplace.read_text(encoding="utf-8"))
+        entries = mkt.get("plugins", [])
+        entry = entries[0] if entries else {}
+        policy = entry.get("policy", {})
+        if (
+            not KEBAB_RE.match(mkt.get("name", ""))
+            or entry.get("name") != "agent-standards"
+            or entry.get("source") != {"source": "local", "path": "./"}
+            or not policy.get("installation")
+            or not policy.get("authentication")
+            or not entry.get("category")
+        ):
+            errors.append("Invalid .agents/plugins/marketplace.json plugins entry.")
+
     hooks_path = REPO_ROOT / "hooks.json"
     hooks_data = json.loads(hooks_path.read_text(encoding="utf-8"))
     if "manuscript-prose-gate" not in hooks_data:
@@ -75,6 +96,57 @@ def check_manifests() -> list[str]:
         name_match = re.search(r"^name:\s*(\S+)\s*$", text, flags=re.MULTILINE)
         if not name_match or name_match.group(1) != skill_dir.name:
             errors.append(f"Skill name mismatch in {skill_md}")
+        if not (skill_dir / "agents" / "openai.yaml").is_file():
+            errors.append(f"Missing ChatGPT and Codex metadata: {skill_dir}/agents/openai.yaml")
+    return errors
+
+
+def check_bundles() -> list[str]:
+    """The rules skill must match rules/, and upload ZIPs must be reproducible and loadable."""
+    errors = [
+        f"{path} is stale; run `python scripts/build_bundles.py sync`"
+        for path in build_bundles.stale_rules_skill()
+    ]
+    if errors:
+        return errors
+    with tempfile.TemporaryDirectory() as tmp:
+        first = build_bundles.build(Path(tmp) / "first")
+        second = build_bundles.build(Path(tmp) / "second")
+        if [p.read_bytes() for p in first] != [p.read_bytes() for p in second]:
+            errors.append("Upload ZIPs differ between two builds of the same tree.")
+
+        with zipfile.ZipFile(first[0]) as archive:
+            names = set(archive.namelist())
+        claude_manifest = (REPO_ROOT / ".claude-plugin" / "plugin.json").read_text("utf-8")
+        hook_scripts = set(re.findall(r"scripts/[\w.-]+\.py", claude_manifest))
+        skill_names = sorted(
+            p.name for p in (REPO_ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()
+        )
+        required = {
+            ".claude-plugin/plugin.json",
+            ".codex-plugin/plugin.json",
+            "rules/AGENTS.md",
+            *hook_scripts,
+            *(f"skills/{name}/SKILL.md" for name in skill_names),
+        }
+        if missing := sorted(required - names):
+            errors.append(f"Plugin ZIP lacks {missing}")
+        # claude.ai and Cowork refuse a plugin with a top-level bin/ directory.
+        if any(n.startswith(("bin/", ".agents/")) or n.endswith("marketplace.json") for n in names):
+            errors.append("Plugin ZIP must hold one plugin without bin/ or marketplace files.")
+        if len(names) > 5000:
+            errors.append("Plugin ZIP exceeds the 5,000 file limit of the Claude app.")
+
+        built_skills = sorted(p.stem for p in first[1:])
+        if built_skills != skill_names:
+            errors.append(f"Expected one skill ZIP per skill, got: {built_skills}")
+        for path in first[1:]:
+            with zipfile.ZipFile(path) as archive:
+                names = archive.namelist()
+            if f"{path.stem}/SKILL.md" not in names or any(
+                not n.startswith(f"{path.stem}/") for n in names
+            ):
+                errors.append(f"{path.name} must hold one top-level folder with SKILL.md.")
     return errors
 
 
@@ -448,6 +520,7 @@ def check_installer_roundtrip() -> list[str]:
 def main() -> int:
     failures = (
         check_manifests()
+        + check_bundles()
         + check_markdown_hygiene()
         + check_hooks_behavior()
         + check_hook_unicode_paths()
@@ -460,7 +533,7 @@ def main() -> int:
         for item in failures:
             print(f"FAIL: {item}", file=sys.stderr)
         return 1
-    print("All manifest, prose-hygiene, hook, and installer checks passed.")
+    print("All manifest, bundle, prose-hygiene, hook, and installer checks passed.")
     return 0
 
 

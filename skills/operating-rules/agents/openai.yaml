@@ -1,0 +1,6 @@
+interface:
+  display_name: "Operating Rules"
+  short_description: "Default prose, engineering, Git, CI, and upstream pull request rules"
+  default_prompt: "Use $operating-rules for this task."
+policy:
+  allow_implicit_invocation: true
