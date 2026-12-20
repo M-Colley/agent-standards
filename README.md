@@ -3,7 +3,7 @@
 [![Validate Agent Standards](https://github.com/M-Colley/agent-standards/actions/workflows/validate.yml/badge.svg)](https://github.com/M-Colley/agent-standards/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Default-on operating rules, HCI empirical manuscript skill, four-gate peer-review rubric, automated LaTeX prose gates, and companion engineering skills ([`mattpocock/skills`](https://github.com/mattpocock/skills)) for Google Antigravity, Claude Code, and OpenAI Codex.
+Default-on operating rules, HCI empirical manuscript skill, four-gate peer-review rubric, automated LaTeX prose gates, and companion engineering skills ([`mattpocock/skills`](https://github.com/mattpocock/skills)) for Google Antigravity, Claude Code, OpenAI Codex, the Claude app, and ChatGPT.
 
 ## Default-On Architecture
 
@@ -14,6 +14,8 @@ Every target installation activates universal engineering and prose rules and lo
 | **Antigravity** (App, CLI, IDE) | `~/.gemini/config/plugins/agent-standards/rules/AGENTS.md` + `upstream-prs.md` | `~/.gemini/config/plugins/agent-standards/skills/` (auto or `/<skill>`) | `~/.gemini/config/plugins/mattpocock-skills/skills/*` (27 promoted skills, auto or `/<skill>`) | `hooks.json` (`stop_prose_gate.py`) |
 | **Claude Code** (CLI, VS Code, JetBrains, Desktop) | `~/.claude/CLAUDE.md` (or plugin `SessionStart` + `SubagentStart` hooks) | `~/.claude/skills/` (auto or `/<skill>`) | `~/.claude/skills/*` via `install.py`, or `mattpocock-skills@claude-plugins-official` (auto-deduplicated) | `~/.claude/settings.json` `hooks.Stop` (or plugin `Stop` hook) |
 | **OpenAI Codex** (CLI and Desktop App) | `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) | `~/.codex/skills/` (auto or `$<skill>`) | `~/.codex/skills/*` via `install.py`, or `mattpocock-skills@mattpocock` (auto-deduplicated) | Run `python -m mechcheck check .` via `AGENTS.md` + `SKILL.md` |
+| **Claude app** (Web, Desktop, Mobile, Cowork) | `operating-rules` skill (Cowork also loads the plugin hooks) | Plugin skills (auto, `/`, or **+ > Plugins**) | `mattpocock/skills` added as a second marketplace | Cowork: plugin `Stop` hook; chat: run `mechcheck` via `SKILL.md` |
+| **ChatGPT** (Web, Desktop, Mobile) | `operating-rules` skill | Plugin or uploaded skills (auto or `@`) | `mattpocock/skills` imported as a second marketplace | Run `python -m mechcheck check .` via `SKILL.md` |
 
 ## Quickstart: Enable Everywhere by Default
 
@@ -25,6 +27,8 @@ python ~/.gemini/config/plugins/agent-standards/scripts/install.py
 ```
 
 New sessions in Antigravity, Claude Code, and Codex load the global operating rules and offer `hci-paper-writing`, `oss-maintenance`, and the promoted engineering skills. [Matt Pocock Skills](https://github.com/mattpocock/skills)
+
+The Claude app and ChatGPT install the plugin from this repository's marketplace or from the ZIP files of the [latest release](https://github.com/M-Colley/agent-standards/releases/latest). Sections 4 and 5 below give the steps.
 
 ## Open Source Maintenance Campaigns
 
@@ -99,7 +103,30 @@ codex plugin add mattpocock-skills@mattpocock
 * **Default-on behavior**: Codex loads `~/.codex/AGENTS.md` unconditionally at the start of every Codex CLI and Codex Desktop App conversation, including delegated subagents and review agents, across all repositories. Additionally, `install.py` installs `hci-paper-writing` plus all 27 promoted `mattpocock/skills` directories (each including `agents/openai.yaml`) into `~/.codex/skills/`, automatically skipping flat `mattpocock/skills` copies whenever `mattpocock-skills@mattpocock` is already enabled in `~/.codex/config.toml`.
 * **Explicit invocation**: Codex prefixes skills with `$`. Type `$hci-paper-writing`, `$grill-me`, `$grill-with-docs`, `$tdd`, or `$setup-matt-pocock-skills` in any Codex CLI or Desktop prompt to invoke a skill explicitly.
 
-### 4. Gemini CLI (Optional Companion Surface)
+### 4. Claude App (Web, Desktop, Mobile, and Cowork)
+
+Add this repository as a plugin marketplace in the Claude app. Open **Plugins** in the sidebar (**Customize > Plugins** in some organizations), select **Add > Add marketplace**, and enter `https://github.com/M-Colley/agent-standards`. Then install **HCI and Open Science Standards** from that marketplace. The plugin applies to chats on the web, in the desktop app, and in the mobile apps, and to Cowork tasks. [Claude plugins](https://claude.com/docs/plugins/overview)
+
+Users without marketplace access download `agent-standards-plugin.zip` from the [latest release](https://github.com/M-Colley/agent-standards/releases/latest) and select **Add > Upload plugin**. Organization sync from GitHub requires a private or internal repository. Team and Enterprise owners therefore upload the same ZIP in the organization's plugin settings and set its availability for members.
+
+* **Default-on behavior**: Chat loads plugin skills and ignores plugin hooks. The `operating-rules` skill therefore carries `rules/AGENTS.md` and `rules/upstream-prs.md` into chat, and its description directs Claude to load it at the start of writing, coding, review, Git, and pull request tasks. Cowork also loads the plugin hooks, which call `python` on the `PATH`.
+* **Explicit invocation**: Type `/` or select **+ > Plugins** in a chat to pick `operating-rules`, `hci-paper-writing`, or `oss-maintenance`. Add `https://github.com/mattpocock/skills` as a second marketplace for the companion engineering skills.
+
+### 5. ChatGPT (Web, Desktop, and Mobile)
+
+ChatGPT reads `.agents/plugins/marketplace.json` and the same skill folders as Codex. The install path depends on the account type. [Plugins in ChatGPT](https://help.openai.com/en/articles/20001256), [Skills in ChatGPT](https://help.openai.com/en/articles/20001066)
+
+* **Workspace admins**: Open **Plugins > Add > Import marketplace** in the workspace admin console, enter `https://github.com/M-Colley/agent-standards` as the source, and leave the path empty. ChatGPT then syncs the marketplace daily. Admins can also select **Add > Upload plugin** with `agent-standards-plugin.zip` from the latest release. Set the installation policy for members afterwards. Import `https://github.com/mattpocock/skills` the same way for the companion engineering skills.
+* **Individual skills**: Eligible Business, Enterprise, Healthcare, and Edu accounts select **Plugins** in the sidebar, open the **Skills** tab, and select **Add > Upload from your computer**. Upload `operating-rules.zip`, `hci-paper-writing.zip`, and `oss-maintenance.zip` from the latest release. Personal skills do not sync between the desktop app and the web or mobile apps, so upload them on each surface.
+* **ChatGPT desktop app**: Register the marketplace with the Codex CLI and restart the ChatGPT desktop app. Then open the **Plugins** directory in Work mode or Codex, choose the `agent-standards` marketplace, and install the plugin. `codex plugin add agent-standards@agent-standards` installs the same plugin in the Codex CLI.
+
+```bash
+codex plugin marketplace add M-Colley/agent-standards
+```
+
+* **Default-on behavior**: ChatGPT selects the three skills from their descriptions and runs no plugin hooks. Mention a skill with `@` to invoke it explicitly. The `Stop` gate does not run in ChatGPT, so run `mechcheck` as `hci-paper-writing` instructs.
+
+### 6. Gemini CLI (Optional Companion Surface)
 
 When also using the standalone Gemini CLI, install the two promoted buckets from [`mattpocock/skills`](https://github.com/mattpocock/skills) directly:
 
@@ -114,7 +141,9 @@ gemini skills install https://github.com/mattpocock/skills.git --path skills/pro
 * `skills/hci-paper-writing/`: Progressive-disclosure skill (`SKILL.md`, `references/colley-hci-spec.md`, `references/peer-review-rubric.md`, and `agents/openai.yaml`) encoding the Colley et al. (CHI, IMWUT, AutomotiveUI) quantitative style specification, mixed-effects and equivalence-testing (`TOST` / $BF_{01}$) statistical reporting rules, a four-gate peer-review rubric, and [`mechcheck`](https://github.com/M-Colley/mechcheck) verification.
 * `skills/oss-maintenance/` defines candidate selection, maintainer design agreement for design changes, independent patch verification, before-and-after evidence, worker recovery, publication rules, and revision and CI follow-up for upstream contribution campaigns.
 * [`mattpocock/skills`](https://github.com/mattpocock/skills) (`mattpocock-skills`, automatically cloned and synced by `scripts/install.py`): Promoted engineering skills (`ask-matt`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-with-docs`, `implement`, `implement-spec`, `improve-codebase-architecture`, `pr`, `prototype`, `research`, `retro`, `setup-matt-pocock-skills`, `tdd`, `to-spec`, `to-tickets`, `triage`, `wayfinder`, `wizard`) and productivity skills (`grill-me`, `grilling`, `handoff`, `teach`, `to-questionnaire`, `wait-what`, `writing-for-agents`). Run `/setup-matt-pocock-skills` (or `$setup-matt-pocock-skills` in Codex) once per repository when configuring issue-tracker and documentation conventions for that workflow.
+* `skills/operating-rules/`: Generated copy of `rules/AGENTS.md` and `rules/upstream-prs.md` for the Claude app and ChatGPT, which ignore plugin hooks and global rule files. On the other surfaces, its description lets the agent skip it while the global rules are loaded.
 * `hooks.json`, `scripts/stop_prose_gate.py`, and `scripts/claude_session_start.py`: Cross-platform Python 3.12+ lifecycle hooks for Antigravity and Claude Code.
+* `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, and `scripts/build_bundles.py`: Marketplace manifests for Claude and for ChatGPT and Codex, and the builder of the reproducible upload ZIPs (`agent-standards-plugin.zip` and one ZIP per skill).
 
 ## Updating, Verification, and Removal
 
@@ -147,6 +176,17 @@ python -I "$HOME/.cache/agent-standards/auto-update/auto_update.py" disable
 ```
 
 `refresh` bypasses the daily interval. Use `--offline` with `check`, `refresh`, or `run` for one invocation. Set `AGENT_STANDARDS_OFFLINE=1` in the host's environment for an offline session. `disable` removes the startup hook and turns off checks. Installed rules and skills remain available for offline use.
+
+### Rules skill and release ZIPs
+
+Edit the rules only in `rules/`, then regenerate `skills/operating-rules/`. `validate_repo.py` fails while the generated copy differs from its source. Build the upload ZIPs locally to test them before a release:
+
+```bash
+python scripts/build_bundles.py sync
+python scripts/build_bundles.py build --out dist
+```
+
+Publishing a GitHub release runs `.github/workflows/release.yml`, which attaches the ZIP files to that release. Raise the version in `pyproject.toml` and the three `plugin.json` manifests before each release.
 
 ### Manual update and removal
 

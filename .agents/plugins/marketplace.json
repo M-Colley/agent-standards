@@ -1,0 +1,20 @@
+{
+  "name": "agent-standards",
+  "interface": {
+    "displayName": "HCI and Open Science Standards"
+  },
+  "plugins": [
+    {
+      "name": "agent-standards",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
