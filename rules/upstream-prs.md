@@ -7,6 +7,12 @@ description: "Apply to upstream bug reports, fixes, performance changes, feature
 
 Use `oss-maintenance` for every coordinated campaign, including a single candidate or a follow-up to one. Keep the work local if the skill or trusted coordinator is unavailable. The coordinator uses OSS Sweep `gate issue` and `gate publish` to preview reports and PRs. Only the coordinator may add `--submit` within verified authorization. A local reservation or daily count cannot authorize a submission.
 
+## Independent checks
+
+Start a fresh reviewer session for each check. Withhold chat history, implementation notes, earlier verdicts and test outcomes. Have the reviewer assess the expected behavior and exact diff before comparing findings. For campaign PRs, use a stateless, blinded `gate audit` on the trusted coordinator. Each new attempt supersedes the earlier approval even if interrupted. Require the latest unedited approval from that coordinator. Manual reviews support local drafts only.
+
+For campaign tests, use `oss_sweep.clean_run` with the same commits, recipe and fixtures on separate disposable Linux and Windows hosts. Remove credentials, chat history and network access. Verify each host and its logs before embedding the complete `clean_receipt` in the matching platform entry of `evidence.runs`. Never run untrusted code on the coordinator.
+
 ## Agent-discovered bugs
 
 Start with an issue. Handle sensitive evidence and suspected vulnerabilities privately. Check repository and owner policies for AI use, reporting, disclosure and authorship. Search open and closed issues, comments, commits and PRs. Reuse an existing report and credit its author. Hold duplicates and declined work without further contact.

@@ -34,24 +34,64 @@ class PublicationRulesTests(unittest.TestCase):
         commands = re.findall(r"`python -m oss_sweep gate ([^`]+)`", publication)
         parsed = [shlex.split(cmd) for cmd in commands]
         self.assertEqual(
-            [cmd[0] for cmd in parsed], ["authorize", "prepare", "publish", "pause", "reconcile"]
+            [cmd[0] for cmd in parsed],
+            ["authorize", "prepare", "audit", "check", "publish", "pause", "reconcile"],
         )
         self.assertEqual(
             parsed[0][1:], ["URL", "--consent", "COMMENT_URL", "--limit", "3", "--max-open", "3"]
         )
         patch = ["TASK", "--checkout", "CHECKOUT", "--head", "HEAD_SHA"]
         self.assertEqual(parsed[1][1:], patch)
-        self.assertEqual(
-            parsed[2][1:],
-            [*patch, "--review", "REVIEW", "--evidence", "EVIDENCE", "--plan", "PLAN"],
-        )
-        self.assertLess(publication.index(commands[2]), publication.index("`--submit`"))
+        self.assertEqual(parsed[2][1:], patch)
+        checked = [*patch, "--review", "REVIEW", "--evidence", "EVIDENCE"]
+        self.assertEqual(parsed[3][1:], checked)
+        self.assertEqual(parsed[4][1:], [*checked, "--plan", "PLAN"])
+        self.assertLess(publication.index(commands[4]), publication.index("`--submit`"))
         self.assertIn("`gate reserve` and `pr-limit` are advisory", skill)
         self.assertIn("OSS Sweep consent v1", skill)
         self.assertIn("verification_sha256", skill)
         self.assertIn("separate demand URL", skill)
         self.assertIn("Post-merge checks", skill)
         self.assertNotIn("Have workers push", skill)
+
+    def test_blind_audit_and_clean_evidence_reach_each_entry_point(self):
+        for path in (
+            "rules/AGENTS.md",
+            "skills/operating-rules/SKILL.md",
+            "skills/operating-rules/references/upstream-prs.md",
+            "skills/oss-maintenance/SKILL.md",
+        ):
+            with self.subTest(path=path):
+                guide = self.read(path)
+                for term in (
+                    "fresh",
+                    "stateless",
+                    "blind",
+                    "gate audit",
+                    "supersedes",
+                    "local drafts",
+                    "disposable Linux and Windows",
+                    "clean_receipt",
+                    "Never run untrusted code on the coordinator.",
+                ):
+                    self.assertIn(term, guide)
+
+    def test_clean_run_command_and_receipt_fields(self):
+        skill = self.read("skills/oss-maintenance/SKILL.md")
+        commands = re.findall(r"`python -m oss_sweep.clean_run ([^`]+)`", skill)
+        expected = (
+            "--checkout CHECKOUT --base BASE --head HEAD --recipe RECIPE.json "
+            "--output RECEIPT.json --trusted"
+        )
+        self.assertEqual([shlex.split(cmd) for cmd in commands], [expected.split()])
+        for term in (
+            "without credentials",
+            "chat history",
+            "evidence.runs.linux",
+            "evidence.runs.windows",
+            "logs_sha256",
+        ):
+            self.assertIn(term, skill)
 
     def test_campaign_defaults_reach_the_installed_rules(self):
         for path in (
