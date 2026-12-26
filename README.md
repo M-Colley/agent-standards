@@ -32,7 +32,7 @@ The Claude app and ChatGPT install the plugin from this repository's marketplace
 
 ## Open Source Maintenance Campaigns
 
-Invoke `/oss-maintenance` in Antigravity or Claude Code and `$oss-maintenance` in Codex. The skill guides discovery, independent verification, reproduction evidence, readable pull requests, and follow-up after review. Run the fleet through a separate coordinator. Give it sole publication authority and enforce the shared daily limit there. Every campaign submission requires operator authorization. [Open Source Maintenance skill](skills/oss-maintenance/SKILL.md)
+Invoke `/oss-maintenance` in Antigravity or Claude Code and `$oss-maintenance` in Codex. Verify demand, maintainer consent, contribution policies and operator authorization before submitting. One trusted coordinator checks the independent review and the evidence for the exact patch. It previews each campaign PR through OSS Sweep `gate publish`. Only `--submit` requests publication. Keep work local if the coordinator cannot verify eligibility. After merge, check the resulting behavior and record any remaining work. [Open Source Maintenance skill](skills/oss-maintenance/SKILL.md)
 
 ## Detailed Setup and Usage by Agent
 

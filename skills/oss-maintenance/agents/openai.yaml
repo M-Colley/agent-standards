@@ -1,6 +1,6 @@
 interface:
   display_name: "Open Source Maintenance"
-  short_description: "Coordinate independent verification and controlled upstream contribution"
-  default_prompt: "Use $oss-maintenance to prepare and verify upstream contributions."
+  short_description: "Verify maintainer demand, consent, evidence and publication"
+  default_prompt: "Use $oss-maintenance to verify demand, consent, policy and independent evidence. Preview eligible submissions through the trusted coordinator and check merged results."
 policy:
   allow_implicit_invocation: true

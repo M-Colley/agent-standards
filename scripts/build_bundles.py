@@ -18,8 +18,8 @@ RULES_SKILL_DESCRIPTION = (
     "task whenever these Global Operating Rules are not already part of your instructions."
 )
 UPSTREAM_POINTER = (
-    "Read [references/upstream-prs.md](references/upstream-prs.md) before preparing a pull "
-    "request for an actionable upstream defect."
+    "Read [references/upstream-prs.md](references/upstream-prs.md) before proposing, publishing or "
+    "following up on an upstream change, including a performance improvement."
 )
 PLUGIN_ARCHIVE = "agent-standards-plugin.zip"
 # Files the Claude app, Cowork, and ChatGPT load from the plugin; hooks need rules/ and scripts.
