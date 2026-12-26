@@ -70,4 +70,4 @@ Always verify LaTeX papers and theses with [`mechcheck`](https://github.com/M-Co
    python -m mechcheck check . --venue chi
    ```
    Pass `--profile thesis` for theses, `--profile paper-anonymous` for anonymized submissions, and `--build-dir build` when compiled PDF/logs exist.
-4. Resolve all errors and warnings, verify word ceilings, and submit an upstream pull request to `mechcheck` if an actionable false positive or defect surfaces.
+4. Resolve errors and warnings and verify word ceilings. For a suspected `mechcheck` defect, retain a minimal, anonymized reproduction locally. Apply the upstream contribution rules before sharing it. Route campaign work through `oss-maintenance`.

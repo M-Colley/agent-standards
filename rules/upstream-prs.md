@@ -1,16 +1,27 @@
 ---
 trigger: model_decision
-description: "Apply whenever encountering an actionable upstream defect or preparing contributions across upstream repositories."
+description: "Apply to upstream bug reports, fixes, performance changes, features, submission and follow-up."
 ---
 
-# Prepare Pull Requests for Actionable Upstream Issues
+# Upstream contributions
 
-Use the `oss-maintenance` skill for coordinated upstream contribution campaigns. For a standalone upstream defect, follow these steps.
+Use `oss-maintenance` for every coordinated campaign, including a single candidate or a follow-up to one. Keep the work local if the skill or trusted coordinator is unavailable. The coordinator uses OSS Sweep `gate issue` and `gate publish` to preview reports and PRs. Only the coordinator may add `--submit` within verified authorization. A local reservation or daily count cannot authorize a submission.
 
-1. Read the contribution policy of the repository and the defaults and profile in its owner's public `.github` repository. Read `has_pull_requests` and `pull_request_creation_policy` from `GET /repos/{owner}/{repo}`. Stop when pull requests are turned off. For `collaborators_only`, confirm that the same request made with the publishing account's token returns `permissions.push` as `true`. Check open and relevant closed issues, their comments, and pull requests for duplicates. Confirm the defect on the latest upstream branch. Treat a change that adds or changes public API, arguments, defaults, output or dependencies, or that picks one of several plausible behaviors the issue leaves open, as a design change. Open its PR only after a maintainer with the author association `OWNER`, `MEMBER` or `COLLABORATOR` has agreed on that design in the issue. Check that association with `gh api repos/OWNER/REPO/issues/comments/ID --jq .author_association` or with `python -m oss_sweep pr-design`. Without that agreement, write no code and leave any design proposal to the operator.
-2. Use a clean checkout. Follow upstream conventions and keep the patch focused. Record the reproduction result and show that the same check passes with the fix.
-3. Confirm the target third-party repository and diff summary before pushing or submitting. Reread the issue's comments immediately before posting. Apply any existing authorization to its recorded scope. Include reproduction steps and observed test results in readable prose. Link the maintainer's agreement for a design change. Check upstream CI after submission. When the pull request shows no checks, for example while workflows from a first-time contributor await maintainer approval, report that no checks ran.
+## Agent-discovered bugs
+
+Start with an issue. Handle sensitive evidence and suspected vulnerabilities privately. Check repository and owner policies for AI use, reporting, disclosure and authorship. Search open and closed issues, comments, commits and PRs. Reuse an existing report and credit its author. Hold duplicates and declined work without further contact.
+
+For a new report, independently reproduce the failure on a pinned revision. Draft one issue with the observed and expected behavior, user impact and minimal steps. Include `An AI agent found this bug.` in the report and the linked PR. Follow the project template. Obtain human approval and separate permission to file before submitting. Stay local if the project declines agent reports or the evidence is uncertain.
+
+Wait for an independent maintainer to request a fix on the open report. Only a verified prior `sweep-auto-fixes` grant for the coordinator's unchanged report can authorize a follow-up bugfix without a reply. Apply all checks in `oss-maintenance`. A self-filed issue alone establishes no user demand. Respect objections and silence without reminders.
+
+## Individual contributions
+
+1. **Verify demand and consent.** Link the upstream issue or maintainer request and state who is affected. Check that the project welcomes this specific contribution under its current policy. Verify any assignment or required invitation. Confirm the operator's authorization covers the target and proposed action. Keep unsolicited findings local when demand, consent or authorization is unclear.
+2. **Check eligibility.** Read the repository's contribution, AI, disclosure and authorship rules. Read the defaults and profile in its owner's public `.github` repository. Check `has_pull_requests` and `pull_request_creation_policy` on `GET /repos/{owner}/{repo}`. Stop if pull requests are disabled. For `collaborators_only`, verify `permissions.push` with the publishing account. Search open and relevant closed issues, comments, commits and PRs. A fix in a comment counts as existing work.
+3. **Resolve design before coding.** Treat changes to public API, arguments, defaults, output or dependencies and choices between plausible behaviors as design decisions. Require agreement on that design in the issue from an `OWNER`, `MEMBER` or `COLLABORATOR`. Check the comment and author association with `gh api repos/OWNER/REPO/issues/comments/ID`. Link the agreement in the PR. Leave unresolved design proposals to the operator.
+4. **Verify independently.** Reproduce the problem on a pinned current base. Make a focused patch in an isolated checkout. Have a separate reviewer check the exact base, head and patch digest, rerun the comparison and inspect the results. Record commands, environments, inputs, exit statuses and artifacts. For a defect, show the expected failure and passing fix. For performance work, require passing correctness checks on both revisions. Compare paired runs of the same workload and input hash using fixed units, a minimum gain and a regression limit chosen in advance. Report the median paired change, variation, tradeoffs and end-to-end impact. Recheck after each revision or rebase.
+5. **Publish within scope.** Confirm the target third-party repository and diff before pushing. Reread comments, check policy and consent again, and stop on objections or overlapping work. Use the upstream template, disclose assistance as required and include the actual results and limitations. Verify live CI. Record missing checks explicitly.
+6. **Check after merge.** Inspect the merged diff and CI, then verify the affected behavior at the merged revision. Record the commit, the result and any pending release or downstream verification. Label unavailable checks as unverified. Keep follow-up work within the original authorization.
 
 Merge a branch of your own repository with a merge commit when an upstream issue or pull request links one of its commits. A squash or rebase merge rewrites that commit, and the linked commit then remains only in GitHub's pull request refs, which a clone does not fetch.
-
-Keep suspected security vulnerabilities out of public issues, pull requests, and comments. Draft a private report for the operator.
