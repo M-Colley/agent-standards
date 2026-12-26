@@ -47,6 +47,7 @@ class PublicationRulesTests(unittest.TestCase):
         self.assertLess(skill.index(commands[2]), skill.index("`--submit`"))
         self.assertIn("`gate reserve` and `pr-limit` are advisory", skill)
         self.assertIn("OSS Sweep consent v1", skill)
+        self.assertIn("verification_sha256", skill)
         self.assertIn("separate demand URL", skill)
         self.assertIn("Post-merge checks", skill)
         self.assertNotIn("Have workers push", skill)
