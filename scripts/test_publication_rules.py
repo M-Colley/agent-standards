@@ -32,20 +32,41 @@ class PublicationRulesTests(unittest.TestCase):
         skill = self.read("skills/oss-maintenance/SKILL.md")
         commands = re.findall(r"`python -m oss_sweep gate ([^`]+)`", skill)
         parsed = [shlex.split(cmd) for cmd in commands]
-        self.assertEqual([cmd[0] for cmd in parsed], ["authorize", "publish", "pause", "reconcile"])
+        self.assertEqual(
+            [cmd[0] for cmd in parsed], ["authorize", "prepare", "publish", "pause", "reconcile"]
+        )
         self.assertEqual(
             parsed[0][1:], ["URL", "--consent", "COMMENT_URL", "--limit", "1", "--max-open", "1"]
         )
+        patch = ["TASK", "--checkout", "CHECKOUT", "--head", "HEAD_SHA"]
+        self.assertEqual(parsed[1][1:], patch)
         self.assertEqual(
-            set(parsed[1][2::2]), {"--checkout", "--head", "--review", "--evidence", "--plan"}
+            parsed[2][1:],
+            [*patch, "--review", "REVIEW", "--evidence", "EVIDENCE", "--plan", "PLAN"],
         )
-        self.assertNotIn("--submit", parsed[1])
-        self.assertLess(skill.index(commands[1]), skill.index("`--submit`"))
+        self.assertLess(skill.index(commands[2]), skill.index("`--submit`"))
         self.assertIn("`gate reserve` and `pr-limit` are advisory", skill)
         self.assertIn("OSS Sweep consent v1", skill)
         self.assertIn("separate demand URL", skill)
         self.assertIn("Post-merge checks", skill)
         self.assertNotIn("Have workers push", skill)
+
+    def test_issue_request_and_policy_refresh_are_separate_from_consent(self):
+        skill = self.read("skills/oss-maintenance/SKILL.md")
+        for requirement in (
+            "OSS Sweep request v1 OWNER/REPO#42",
+            "independent maintainer",
+            "publisher opened the issue",
+            "publication.example.json",
+            "preserve its `identity`",
+            "`demand_url`",
+            "`policy_compliant`",
+            "`independent_evidence_checked`",
+            "`updated_at`",
+            "`checked_at`",
+            "invalidates the policy check",
+        ):
+            self.assertIn(requirement, skill)
 
     def test_evidence_and_policy_reach_each_entry_point(self):
         global_rules = self.read("rules/AGENTS.md").strip()
