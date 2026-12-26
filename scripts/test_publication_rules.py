@@ -30,13 +30,14 @@ class PublicationRulesTests(unittest.TestCase):
 
     def test_only_the_coordinator_can_submit_after_preview(self):
         skill = self.read("skills/oss-maintenance/SKILL.md")
-        commands = re.findall(r"`python -m oss_sweep gate ([^`]+)`", skill)
+        publication = skill.split("## Submission and follow-up", 1)[1]
+        commands = re.findall(r"`python -m oss_sweep gate ([^`]+)`", publication)
         parsed = [shlex.split(cmd) for cmd in commands]
         self.assertEqual(
             [cmd[0] for cmd in parsed], ["authorize", "prepare", "publish", "pause", "reconcile"]
         )
         self.assertEqual(
-            parsed[0][1:], ["URL", "--consent", "COMMENT_URL", "--limit", "1", "--max-open", "1"]
+            parsed[0][1:], ["URL", "--consent", "COMMENT_URL", "--limit", "3", "--max-open", "3"]
         )
         patch = ["TASK", "--checkout", "CHECKOUT", "--head", "HEAD_SHA"]
         self.assertEqual(parsed[1][1:], patch)
@@ -44,13 +45,69 @@ class PublicationRulesTests(unittest.TestCase):
             parsed[2][1:],
             [*patch, "--review", "REVIEW", "--evidence", "EVIDENCE", "--plan", "PLAN"],
         )
-        self.assertLess(skill.index(commands[2]), skill.index("`--submit`"))
+        self.assertLess(publication.index(commands[2]), publication.index("`--submit`"))
         self.assertIn("`gate reserve` and `pr-limit` are advisory", skill)
         self.assertIn("OSS Sweep consent v1", skill)
         self.assertIn("verification_sha256", skill)
         self.assertIn("separate demand URL", skill)
         self.assertIn("Post-merge checks", skill)
         self.assertNotIn("Have workers push", skill)
+
+    def test_campaign_defaults_reach_the_installed_rules(self):
+        for path in (
+            "rules/AGENTS.md",
+            "skills/operating-rules/SKILL.md",
+            "skills/oss-maintenance/SKILL.md",
+        ):
+            with self.subTest(path=path):
+                guide = self.read(path)
+                self.assertIn("three open PRs and three new PRs per repository per UTC day", guide)
+                self.assertIn("lower upstream", guide)
+                self.assertIn("10 new PRs", guide)
+
+    def test_agent_discovery_preview_and_report_follow_up(self):
+        skill = self.read("skills/oss-maintenance/SKILL.md")
+        reporting, publication = skill.split("## Submission and follow-up", 1)
+        commands = re.findall(r"`python -m oss_sweep gate ([^`]+)`", reporting)
+        authorize = ["authorize", "URL", "--consent", "COMMENT_URL", "--scope"]
+        self.assertEqual(
+            [shlex.split(cmd) for cmd in commands],
+            [
+                ["permissions", "--verify"],
+                [*authorize, "sweep-issues"],
+                [*authorize, "sweep-auto-fixes"],
+                ["issue", "--report", "REPORT.json"],
+            ],
+        )
+        self.assertLess(reporting.index(commands[-1]), reporting.index("`--submit`"))
+        for requirement in (
+            "Only `verified`",
+            "prior merges",
+            "one new report per repository per UTC day",
+            "human approval",
+            "same live grant",
+            "unchanged report",
+            "no new discussion",
+            "Stricter maintainer requests and project policies override this exception",
+            "An AI agent found this bug.",
+        ):
+            self.assertIn(requirement, reporting)
+        self.assertIn("An AI agent found this bug.", publication)
+
+    def test_agent_issue_first_rule_reaches_each_entry_point(self):
+        for path in (
+            "rules/AGENTS.md",
+            "skills/operating-rules/SKILL.md",
+            "skills/operating-rules/references/upstream-prs.md",
+            "skills/oss-maintenance/SKILL.md",
+        ):
+            with self.subTest(path=path):
+                guide = self.read(path)
+                self.assertIn("An AI agent found this bug.", guide)
+                self.assertIn("gate issue", guide)
+                self.assertIn("sweep-auto-fixes", guide)
+                self.assertIn("reuse", guide.lower())
+                self.assertIn("private", guide.lower())
 
     def test_issue_request_and_policy_refresh_are_separate_from_consent(self):
         skill = self.read("skills/oss-maintenance/SKILL.md")

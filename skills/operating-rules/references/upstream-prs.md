@@ -1,6 +1,14 @@
 # Upstream contributions
 
-Use `oss-maintenance` for every coordinated campaign, including a single candidate or a follow-up to one. Keep the work local if the skill or trusted coordinator is unavailable. The coordinator uses OSS Sweep `gate publish` to preview a campaign PR. Only the coordinator may add `--submit` within verified authorization. A local reservation or daily count cannot authorize a submission.
+Use `oss-maintenance` for every coordinated campaign, including a single candidate or a follow-up to one. Keep the work local if the skill or trusted coordinator is unavailable. The coordinator uses OSS Sweep `gate issue` and `gate publish` to preview reports and PRs. Only the coordinator may add `--submit` within verified authorization. A local reservation or daily count cannot authorize a submission.
+
+## Agent-discovered bugs
+
+Start with an issue. Handle sensitive evidence and suspected vulnerabilities privately. Check repository and owner policies for AI use, reporting, disclosure and authorship. Search open and closed issues, comments, commits and PRs. Reuse an existing report and credit its author. Hold duplicates and declined work without further contact.
+
+For a new report, independently reproduce the failure on a pinned revision. Draft one issue with the observed and expected behavior, user impact and minimal steps. Include `An AI agent found this bug.` in the report and the linked PR. Follow the project template. Obtain human approval and separate permission to file before submitting. Stay local if the project declines agent reports or the evidence is uncertain.
+
+Wait for an independent maintainer to request a fix on the open report. Only a verified prior `sweep-auto-fixes` grant for the coordinator's unchanged report can authorize a follow-up bugfix without a reply. Apply all checks in `oss-maintenance`. A self-filed issue alone establishes no user demand. Respect objections and silence without reminders.
 
 ## Individual contributions
 
@@ -12,5 +20,3 @@ Use `oss-maintenance` for every coordinated campaign, including a single candida
 6. **Check after merge.** Inspect the merged diff and CI, then verify the affected behavior at the merged revision. Record the commit, the result and any pending release or downstream verification. Label unavailable checks as unverified. Keep follow-up work within the original authorization.
 
 Merge a branch of your own repository with a merge commit when an upstream issue or pull request links one of its commits. A squash or rebase merge rewrites that commit, and the linked commit then remains only in GitHub's pull request refs, which a clone does not fetch.
-
-Keep suspected security vulnerabilities out of public issues, pull requests, and comments. Draft a private report for the operator.

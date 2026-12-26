@@ -1,6 +1,6 @@
 interface:
   display_name: "Open Source Maintenance"
-  short_description: "Verify maintainer demand, consent, evidence and publication"
-  default_prompt: "Use $oss-maintenance to verify demand, consent, policy and independent evidence. Preview eligible submissions through the trusted coordinator and check merged results."
+  short_description: "Verify bug reports, maintainer demand, consent and evidence"
+  default_prompt: "Use $oss-maintenance to start agent discoveries with an attributed issue. Verify demand, consent, policy and independent evidence. Preview eligible submissions through the trusted coordinator and check merged results."
 policy:
   allow_implicit_invocation: true
