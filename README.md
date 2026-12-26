@@ -34,7 +34,9 @@ The Claude app and ChatGPT install the plugin from this repository's marketplace
 
 Invoke `/oss-maintenance` in Antigravity or Claude Code and `$oss-maintenance` in Codex. Agent-discovered bugs start with an issue. Reuse an existing report or verify consent and reproduce the failure before filing one. New reports and linked PRs disclose `An AI agent found this bug.` The maintainer can request a fix on the issue or explicitly authorize follow-up bugfixes in advance with `sweep-auto-fixes`. Keep sensitive findings private.
 
-One trusted coordinator checks consent, policy, human authorization and independent evidence. OSS Sweep `gate issue` and `gate publish` preview each submission. Only `--submit` requests publication. The default limits per repository are one new report and three new PRs per UTC day, with at most three open PRs at a time. Honor lower upstream limits. Keep work local if the coordinator cannot verify eligibility. Verify the merged behavior and record any remaining work. [Open Source Maintenance skill](skills/oss-maintenance/SKILL.md)
+One trusted coordinator checks consent, policy, human authorization and independent evidence. Before a PR, `gate audit` requests a fresh review without prior chat, verdicts or test results. Disposable Linux and Windows hosts rerun the tests with `oss_sweep.clean_run`. The coordinator verifies the latest approval and both receipts. Keep untrusted code execution off the coordinator.
+
+OSS Sweep `gate issue` and `gate publish` preview each submission. Only `--submit` requests publication. The default limits per repository are one new report and three new PRs per UTC day, with at most three open PRs at a time. Honor lower upstream limits. Keep work local if the coordinator cannot verify eligibility. Verify the merged behavior and record any remaining work. [Open Source Maintenance skill](skills/oss-maintenance/SKILL.md)
 
 ## Detailed Setup and Usage by Agent
 

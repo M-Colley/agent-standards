@@ -41,6 +41,8 @@ For agent-discovered bugs, start with an issue. Keep sensitive findings private.
 
 For each upstream contribution, verify demand, maintainer consent, repository and owner policies, PR settings, duplicate work and operator authorization. Confirm the target and proposed change before any third-party push. Require issue-level maintainer agreement on design changes, independent review and reproducible evidence for the exact revisions. For performance claims, verify correctness on both revisions and report paired measurements, variation and regression limits. Renew evidence after patch or base changes. Verify CI and check the merged result. Keep unverified work local.
 
+Start each independent check in a fresh context without prior chat, verdicts or test results. For campaign PRs, run a stateless, blinded `gate audit` on the trusted coordinator. A new attempt supersedes prior approval. Manual reviews support local drafts only. Rerun tests on separate disposable Linux and Windows hosts without credentials. Attach each `clean_receipt` to its platform run. Never run untrusted code on the coordinator.
+
 Use the `oss-maintenance` skill for coordinated maintenance, including a single candidate from a campaign. Route all campaign writes through one trusted coordinator. Use OSS Sweep `gate publish` with verified consent for campaign PRs. Preview first. Use `--submit` only within authorization. Default to three open PRs and three new PRs per repository per UTC day across the fleet. Enforce lower upstream limits and a maximum of 10 new PRs per repository per UTC day. Pause on objections or uncertain writes.
 
 ## Model Routing
