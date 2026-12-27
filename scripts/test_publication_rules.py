@@ -200,3 +200,35 @@ class PublicationRulesTests(unittest.TestCase):
         self.assertIn("{{performance_table}}", campaign)
         self.assertIn("--input FIXTURE", campaign)
         self.assertIn("oss-maintenance", self.read("skills/hci-paper-writing/SKILL.md"))
+
+    def test_ai_pr_policy_requirement_reaches_each_entry_point(self):
+        rule = (
+            "Open AI-generated pull requests only in repositories whose current policy allows "
+            "AI-generated pull requests."
+        )
+        for path in (
+            "rules/AGENTS.md",
+            "skills/operating-rules/SKILL.md",
+            "skills/operating-rules/references/upstream-prs.md",
+            "skills/oss-maintenance/SKILL.md",
+        ):
+            with self.subTest(path=path):
+                guide = self.read(path)
+                self.assertIn(rule, guide)
+                lowered = guide.lower()
+                self.assertIn("prohibit", lowered)
+                self.assertIn("agent guidance to maintainers", lowered)
+                self.assertIn("permission for ai-generated pull requests", lowered)
+        for path in (
+            "skills/operating-rules/references/upstream-prs.md",
+            "skills/oss-maintenance/SKILL.md",
+        ):
+            with self.subTest(policy_files=path):
+                guide = self.read(path)
+                for filename in (
+                    "CONTRIBUTING.md",
+                    "AGENTS.md",
+                    "CLAUDE.md",
+                    ".github/copilot-instructions.md",
+                ):
+                    self.assertIn(filename, guide)
