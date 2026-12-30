@@ -181,6 +181,14 @@ python -I "$HOME/.cache/agent-standards/auto-update/auto_update.py" disable
 
 `refresh` bypasses the daily interval. Use `--offline` with `check`, `refresh`, or `run` for one invocation. Set `AGENT_STANDARDS_OFFLINE=1` in the host's environment for an offline session. `disable` removes the startup hook and turns off checks. Installed rules and skills remain available for offline use.
 
+### Shared section in the AGENTS.md of each repository
+
+`templates/agents-defects.md` tells agents to report and fix the defects that they encounter, including defects in upstream packages. `scripts/sync_repo_rules.py` adds this section to `AGENTS.md` in every repository of an owner through one pull request per repository. The script needs an authenticated GitHub CLI. It lists the changes and submits them only with `--submit`. To change the text everywhere, edit the template and run the script again.
+
+```bash
+python scripts/sync_repo_rules.py --owner M-Colley --exclude "*-archive"
+```
+
 ### Rules skill and release ZIPs
 
 Edit the rules only in `rules/`, then regenerate `skills/operating-rules/`. `validate_repo.py` fails while the generated copy differs from its source. Build the upload ZIPs locally to test them before a release:
