@@ -15,6 +15,7 @@ import base64
 import json
 import re
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 from fnmatch import fnmatch
 from pathlib import Path
@@ -53,7 +54,9 @@ def gh(*args: str, payload: dict[str, object] | None = None) -> str:
     data = None if payload is None else json.dumps(payload)
     done = subprocess.run(command, input=data, capture_output=True, encoding="utf-8", check=False)
     if done.returncode:
-        raise GhError(done.stderr.strip() or done.stdout.strip())
+        raise GhError(" ".join((done.stderr + done.stdout).split()))
+    if payload is not None:
+        time.sleep(1)  # GitHub asks for a pause of one second between writes.
     return done.stdout
 
 
@@ -95,10 +98,10 @@ def sync(repo: str, base: str, section: str, args: argparse.Namespace) -> str:
         ("AGENTS.md", lambda text: with_rules(text, section)),
         ("CLAUDE.md", with_import),
     ):
-        old, sha = read_file(repo, path, base)
+        old, _ = read_file(repo, path, base)
         new = update(old)
         if new != old:
-            changes[path] = (new, sha)
+            changes[path] = new
     if not changes:
         return "up to date"
     owner = repo.split("/")[0]
@@ -110,8 +113,16 @@ def sync(repo: str, base: str, section: str, args: argparse.Namespace) -> str:
 
     head = json.loads(gh("api", f"repos/{repo}/git/ref/heads/{base}"))["object"]["sha"]
     ref = {"ref": f"refs/heads/{BRANCH}", "sha": head}
-    gh("api", f"repos/{repo}/git/refs", payload=ref)
-    for path, (text, sha) in changes.items():
+    try:
+        gh("api", f"repos/{repo}/git/refs", payload=ref)
+    except GhError as error:
+        # An interrupted run can leave the branch without a pull request.
+        if "already exists" not in str(error):
+            raise
+    for path, text in changes.items():
+        current, sha = read_file(repo, path, BRANCH)
+        if current == text:
+            continue
         message = TITLE if path == "AGENTS.md" else "Import AGENTS.md in CLAUDE.md"
         content = base64.b64encode(text.encode("utf-8")).decode("ascii")
         request: dict[str, object] = {
